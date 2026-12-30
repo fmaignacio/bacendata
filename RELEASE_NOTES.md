@@ -1,3 +1,31 @@
+## v0.3.0 — Correção do catálogo
+
+**Atualize se você usa séries pelo nome.** Até a v0.2.0, vários nomes devolviam outra série.
+
+### Nomes que mudaram de série
+
+| Nome | Antes | Agora |
+|---|---|---|
+| `reservas` | 7326 | 13982 (conceito liquidez) |
+| `juros_pf` | 4189 (era Selic anualizada) | 20716 |
+| `juros_credito` | 25434 (era taxa mensal de PJ) | 20717 |
+| `inadimplencia_pj` | 21082 (era o total) | 21083 |
+| `inadimplencia_pf` | 21112 (só recursos livres) | 21084 (total, comparável com PJ) |
+| `selic_mensal` | 12 (era taxa diária) | 4390 |
+| `selic_anual` | 4390 (era taxa mensal) | 4189 |
+
+### Outras mudanças
+
+- Removidos `focus_ipca` e `focus_selic`: o Focus não está no SGS.
+- Rótulos corrigidos: `selic` é % ao dia; `dolar` e `euro` são cotação de venda.
+- Novos nomes: `cdi`, `meta_selic`, `igpm`, `dolar_compra`.
+- Respostas vazias (304) ou em HTML do BACEN agora geram nova tentativa.
+- Consultas longas não devolvem mais histórico com buracos quando um trecho falha.
+- `last` aceita mais de 20 valores.
+- Datas em 29 de fevereiro e consultas de um só dia não falham mais.
+
+---
+
 ## v0.2.0 — Primeira versão pública
 
 Primeira release estável da biblioteca **bacendata** para acesso simplificado aos dados do Banco Central do Brasil via API SGS.

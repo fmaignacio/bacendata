@@ -38,7 +38,7 @@
             {"@type": "Offer", "name": "Enterprise", "price": "399", "priceCurrency": "BRL", "description": "Requisições ilimitadas"}
         ],
         "author": {"@type": "Organization", "name": "BacenData", "url": "https://bacendata.com"},
-        "softwareVersion": "0.2.0",
+        "softwareVersion": "0.3.0",
         "license": "https://opensource.org/licenses/MIT"
     }
     </script>
@@ -582,8 +582,8 @@ ipca = sgs.<span class="func">get</span>(<span class="string">"ipca"</span>, las
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon icon-amber">&#x1F4D6;</div>
-                    <h3>14 séries no catálogo</h3>
-                    <p>Selic, IPCA, câmbio, crédito, inadimplência, reservas e Focus. Busque por nome: <code>sgs.get("selic")</code></p>
+                    <h3>16 séries no catálogo</h3>
+                    <p>Selic, IPCA, câmbio, crédito, inadimplência, reservas e IGP-M. Busque por nome: <code>sgs.get("selic")</code></p>
                 </div>
             </div>
         </div>
@@ -600,7 +600,27 @@ ipca = sgs.<span class="func">get</span>(<span class="string">"ipca"</span>, las
                 <div class="series-card">
                     <div class="serie-name">Selic diária</div>
                     <div class="serie-code">sgs.get("selic")</div>
-                    <div class="serie-meta">Diária &middot; % a.a. &middot; Cód. 11</div>
+                    <div class="serie-meta">Diária &middot; % a.d. &middot; Cód. 11</div>
+                </div>
+                <div class="series-card">
+                    <div class="serie-name">CDI diário</div>
+                    <div class="serie-code">sgs.get("cdi")</div>
+                    <div class="serie-meta">Diária &middot; % a.d. &middot; Cód. 12</div>
+                </div>
+                <div class="series-card">
+                    <div class="serie-name">Meta Selic</div>
+                    <div class="serie-code">sgs.get("meta_selic")</div>
+                    <div class="serie-meta">Diária &middot; % a.a. &middot; Cód. 432</div>
+                </div>
+                <div class="series-card">
+                    <div class="serie-name">Selic acumulada no mês</div>
+                    <div class="serie-code">sgs.get("selic_mensal")</div>
+                    <div class="serie-meta">Mensal &middot; % a.m. &middot; Cód. 4390</div>
+                </div>
+                <div class="series-card">
+                    <div class="serie-name">Selic anualizada</div>
+                    <div class="serie-code">sgs.get("selic_anual")</div>
+                    <div class="serie-meta">Mensal &middot; % a.a. &middot; Cód. 4189</div>
                 </div>
                 <div class="series-card">
                     <div class="serie-name">IPCA</div>
@@ -608,54 +628,54 @@ ipca = sgs.<span class="func">get</span>(<span class="string">"ipca"</span>, las
                     <div class="serie-meta">Mensal &middot; % a.m. &middot; Cód. 433</div>
                 </div>
                 <div class="series-card">
-                    <div class="serie-name">Dólar (PTAX)</div>
+                    <div class="serie-name">IGP-M</div>
+                    <div class="serie-code">sgs.get("igpm")</div>
+                    <div class="serie-meta">Mensal &middot; % a.m. &middot; Cód. 189</div>
+                </div>
+                <div class="series-card">
+                    <div class="serie-name">Dólar (venda)</div>
                     <div class="serie-code">sgs.get("dolar")</div>
                     <div class="serie-meta">Diária &middot; R$/US$ &middot; Cód. 1</div>
                 </div>
                 <div class="series-card">
-                    <div class="serie-name">Euro (PTAX)</div>
+                    <div class="serie-name">Dólar (compra)</div>
+                    <div class="serie-code">sgs.get("dolar_compra")</div>
+                    <div class="serie-meta">Diária &middot; R$/US$ &middot; Cód. 10813</div>
+                </div>
+                <div class="series-card">
+                    <div class="serie-name">Euro (venda)</div>
                     <div class="serie-code">sgs.get("euro")</div>
                     <div class="serie-meta">Diária &middot; R$/EUR &middot; Cód. 21619</div>
                 </div>
                 <div class="series-card">
-                    <div class="serie-name">Selic anualizada</div>
-                    <div class="serie-code">sgs.get("selic_anual")</div>
-                    <div class="serie-meta">Mensal &middot; % a.a. &middot; Cód. 4390</div>
-                </div>
-                <div class="series-card">
                     <div class="serie-name">Juros PF</div>
                     <div class="serie-code">sgs.get("juros_pf")</div>
-                    <div class="serie-meta">Mensal &middot; % a.a. &middot; Cód. 4189</div>
+                    <div class="serie-meta">Mensal &middot; % a.a. &middot; Cód. 20716</div>
                 </div>
                 <div class="series-card">
-                    <div class="serie-name">Inadimplência PF</div>
-                    <div class="serie-code">sgs.get("inadimplencia_pf")</div>
-                    <div class="serie-meta">Mensal &middot; % &middot; Cód. 21112</div>
-                </div>
-                <div class="series-card">
-                    <div class="serie-name">Inadimplência PJ</div>
-                    <div class="serie-code">sgs.get("inadimplencia_pj")</div>
-                    <div class="serie-meta">Mensal &middot; % &middot; Cód. 21082</div>
-                </div>
-                <div class="series-card">
-                    <div class="serie-name">Reservas internacionais</div>
-                    <div class="serie-code">sgs.get("reservas")</div>
-                    <div class="serie-meta">Diária &middot; US$ mi &middot; Cód. 7326</div>
-                </div>
-                <div class="series-card">
-                    <div class="serie-name">Expectativa IPCA (Focus)</div>
-                    <div class="serie-code">sgs.get("focus_ipca")</div>
-                    <div class="serie-meta">Semanal &middot; % a.a. &middot; Cód. 27574</div>
-                </div>
-                <div class="series-card">
-                    <div class="serie-name">Expectativa Selic (Focus)</div>
-                    <div class="serie-code">sgs.get("focus_selic")</div>
-                    <div class="serie-meta">Semanal &middot; % a.a. &middot; Cód. 27575</div>
+                    <div class="serie-name">Juros Crédito Livre</div>
+                    <div class="serie-code">sgs.get("juros_credito")</div>
+                    <div class="serie-meta">Mensal &middot; % a.a. &middot; Cód. 20717</div>
                 </div>
                 <div class="series-card">
                     <div class="serie-name">Saldo Crédito Livre</div>
                     <div class="serie-code">sgs.get("saldo_credito")</div>
-                    <div class="serie-meta">Mensal &middot; R$ mi &middot; Cód. 20542</div>
+                    <div class="serie-meta">Mensal &middot; R$ milhões &middot; Cód. 20542</div>
+                </div>
+                <div class="series-card">
+                    <div class="serie-name">Inadimplência PF</div>
+                    <div class="serie-code">sgs.get("inadimplencia_pf")</div>
+                    <div class="serie-meta">Mensal &middot; % &middot; Cód. 21084</div>
+                </div>
+                <div class="series-card">
+                    <div class="serie-name">Inadimplência PJ</div>
+                    <div class="serie-code">sgs.get("inadimplencia_pj")</div>
+                    <div class="serie-meta">Mensal &middot; % &middot; Cód. 21083</div>
+                </div>
+                <div class="series-card">
+                    <div class="serie-name">Reservas Internacionais</div>
+                    <div class="serie-code">sgs.get("reservas")</div>
+                    <div class="serie-meta">Diária &middot; US$ milhões &middot; Cód. 13982</div>
                 </div>
             </div>
         </div>
@@ -678,7 +698,7 @@ ipca = sgs.<span class="func">get</span>(<span class="string">"ipca"</span>, las
                         <li>100 requisições / dia</li>
                         <li>Wrapper Python completo</li>
                         <li>Dashboard público</li>
-                        <li>14 séries do catálogo</li>
+                        <li>16 séries do catálogo</li>
                         <li>Suporte via GitHub Issues</li>
                     </ul>
                     <a href="https://github.com/fmaignacio/bacendata" class="btn btn-outline" target="_blank">Começar grátis</a>

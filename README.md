@@ -47,12 +47,12 @@ Voce pode usar nomes em vez de codigos numericos:
 ```python
 sgs.get("selic")          # Taxa Selic diaria (codigo 11)
 sgs.get("ipca")           # IPCA mensal (codigo 433)
-sgs.get("dolar")          # Dolar PTAX compra (codigo 1)
-sgs.get("euro")           # Euro compra PTAX (codigo 21619)
-sgs.get("euro")           # Euro compra (codigo 10813)
-sgs.get("focus_ipca")     # Expectativa IPCA 12m (codigo 27574)
-sgs.get("focus_selic")    # Expectativa Selic (codigo 27575)
-sgs.get("inadimplencia_pf")  # Inadimplencia PF (codigo 21112)
+sgs.get("dolar")          # Dolar PTAX venda (codigo 1)
+sgs.get("dolar_compra")   # Dolar PTAX compra (codigo 10813)
+sgs.get("euro")           # Euro PTAX venda (codigo 21619)
+sgs.get("igpm")           # IGP-M mensal (codigo 189)
+sgs.get("cdi")            # CDI diario (codigo 12)
+sgs.get("inadimplencia_pf")  # Inadimplencia PF (codigo 21084)
 ```
 
 Para listar todas as series disponiveis:
@@ -115,23 +115,26 @@ asyncio.run(main())
 
 ## Series disponiveis no catalogo
 
-| Codigo | Nome | Periodicidade | Aliases |
-|--------|------|---------------|---------|
-| 1 | Dolar (compra) | Diaria | `dolar`, `usd`, `ptax`, `cambio` |
-| 11 | Selic diaria | Diaria | `selic`, `selic_diaria` |
-| 12 | Selic acumulada no mes | Mensal | `selic_mensal`, `selic_acumulada` |
-| 433 | IPCA | Mensal | `ipca`, `inflacao` |
-| 4189 | Juros PF | Mensal | `juros_pf`, `taxa_pf` |
-| 4390 | Selic acumulada anualizada | Mensal | `selic_anual`, `selic_anualizada` |
-| 7326 | Reservas Internacionais | Diaria | `reservas` |
-| 21619 | Euro (compra) PTAX | Diaria | `euro`, `eur` |
-| 10813 | Euro (compra) | Diaria | `euro`, `eur` |
-| 20542 | Saldo Credito Livre | Mensal | `saldo_credito`, `carteira_credito` |
-| 21082 | Inadimplencia PJ | Mensal | `inadimplencia_pj`, `default_pj` |
-| 21112 | Inadimplencia PF | Mensal | `inadimplencia_pf`, `default_pf` |
-| 25434 | Juros Credito Livre | Mensal | `juros_credito`, `credito_livre` |
-| 27574 | Expectativa IPCA 12m | Semanal | `focus_ipca`, `expectativa_ipca` |
-| 27575 | Expectativa Selic | Semanal | `focus_selic`, `expectativa_selic` |
+| Codigo | Nome | Periodicidade | Unidade | Aliases |
+|--------|------|---------------|---------|---------|
+| 1 | Dolar (venda) | Diaria | R$/US$ | `dolar`, `usd`, `ptax`, `cambio`, `dolar_venda` |
+| 11 | Selic diaria | Diaria | % a.d. | `selic`, `selic_diaria` |
+| 12 | CDI diario | Diaria | % a.d. | `cdi`, `cdi_diario` |
+| 189 | IGP-M | Mensal | % a.m. | `igpm`, `igp_m` |
+| 432 | Meta Selic | Diaria | % a.a. | `meta_selic`, `selic_meta` |
+| 433 | IPCA | Mensal | % a.m. | `ipca`, `inflacao` |
+| 4189 | Selic anualizada | Mensal | % a.a. | `selic_anual`, `selic_anualizada` |
+| 4390 | Selic acumulada no mes | Mensal | % a.m. | `selic_mensal`, `selic_acumulada` |
+| 10813 | Dolar (compra) | Diaria | R$/US$ | `dolar_compra` |
+| 13982 | Reservas Internacionais | Diaria | US$ milhoes | `reservas`, `reservas_internacionais` |
+| 20542 | Saldo Credito Livre | Mensal | R$ milhoes | `saldo_credito`, `carteira_credito` |
+| 20716 | Juros PF | Mensal | % a.a. | `juros_pf`, `taxa_pf` |
+| 20717 | Juros Credito Livre | Mensal | % a.a. | `juros_credito`, `credito_livre` |
+| 21083 | Inadimplencia PJ | Mensal | % | `inadimplencia_pj`, `default_pj` |
+| 21084 | Inadimplencia PF | Mensal | % | `inadimplencia_pf`, `default_pf` |
+| 21619 | Euro (venda) | Diaria | R$/EUR | `euro`, `eur` |
+
+As expectativas do Focus nao estao no SGS; use a API Olinda do BACEN.
 
 Qualquer codigo SGS funciona mesmo fora do catalogo: `sgs.get(99999, last=10)`.
 

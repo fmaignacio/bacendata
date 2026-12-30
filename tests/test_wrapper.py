@@ -458,7 +458,7 @@ class TestCatalogo:
 
     def test_buscar_por_nome_completo(self) -> None:
         """Busca pelo nome completo da série."""
-        serie = buscar_por_nome("Dólar (compra)")
+        serie = buscar_por_nome("Dólar (venda)")
         assert serie is not None
         assert serie.codigo == 1
 
@@ -469,7 +469,7 @@ class TestCatalogo:
     def test_listar(self) -> None:
         """Lista retorna todas as séries ordenadas por código."""
         series = listar()
-        assert len(series) == 14
+        assert len(series) == 16
         codigos = [s.codigo for s in series]
         assert codigos == sorted(codigos)
 
@@ -607,3 +607,67 @@ class TestCache:
         df2 = get(11, start="2024-01-01", end="2024-12-31")
         assert len(df2) == 1
         assert respx.calls.call_count == 1  # Não fez nova requisição
+
+
+# ============================================================================
+# Regressões da v0.2.0
+# ============================================================================
+
+
+@pytest.fixture
+def sem_espera(monkeypatch):
+    monkeypatch.setattr("bacendata.wrapper.bacen_sgs.RETRY_RESPOSTA_INVALIDA", 0)
+
+
+class TestRespostaInvalida:
+    @respx.mock
+    @pytest.mark.parametrize(
+        "ruim", [httpx.Response(304), httpx.Response(200, text="<html>erro</html>")]
+    )
+    def test_tenta_de_novo(self, sem_espera, ruim) -> None:
+        url = ULTIMOS_URL.format(codigo=1, n=2)
+        respx.get(url).mock(side_effect=[ruim, httpx.Response(200, json=_mock_dados(2))])
+        assert len(get(1, last=2)) == 2
+
+    @respx.mock
+    def test_ultimos_cai_para_periodo(self, sem_espera) -> None:
+        respx.get(ULTIMOS_URL.format(codigo=1, n=2)).mock(return_value=httpx.Response(304))
+        respx.get(BASE_URL.format(codigo=1)).mock(
+            return_value=httpx.Response(200, json=_mock_dados(5))
+        )
+        assert get(1, last=2)["valor"].tolist() == [3.5, 4.5]
+
+    @respx.mock
+    def test_last_acima_de_20_usa_periodo(self) -> None:
+        dados = [
+            {"data": f"01/{m:02d}/{a}", "valor": "1"} for a in (2023, 2024) for m in range(1, 13)
+        ]
+        respx.get(BASE_URL.format(codigo=433)).mock(return_value=httpx.Response(200, json=dados))
+        assert len(get(433, last=24)) == 24
+
+    @respx.mock
+    def test_trecho_com_falha_nao_vira_buraco(self, sem_espera) -> None:
+        def responder(request):
+            if request.url.params["dataInicial"] == "01/01/2010":
+                return httpx.Response(304)
+            return httpx.Response(200, json=_mock_dados(3, 2005))
+
+        respx.get(BASE_URL.format(codigo=1)).mock(side_effect=responder)
+        with pytest.raises(BacenAPIError):
+            get(1, start="2000-01-01", end="2015-12-31")
+
+
+class TestDatasLimite:
+    def test_29_de_fevereiro(self) -> None:
+        intervalos = _gerar_intervalos(date(2004, 2, 29), date(2024, 12, 31))
+        assert intervalos[0][0] == date(2004, 2, 29)
+        assert intervalos[-1][1] == date(2024, 12, 31)
+
+    def test_um_unico_dia(self) -> None:
+        dia = date(2024, 5, 2)
+        assert _gerar_intervalos(dia, dia) == [(dia, dia)]
+
+
+def test_focus_removido_explica_o_motivo() -> None:
+    with pytest.raises(ValueError, match="Olinda"):
+        resolver_codigo("focus_ipca")

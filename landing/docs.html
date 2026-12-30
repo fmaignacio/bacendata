@@ -491,7 +491,7 @@ df.<span class="func">plot</span>(subplots=<span class="keyword">True</span>, fi
             <!-- ==================== CATALOGO ==================== -->
             <h2 id="catalogo">Catalogo de series</h2>
 
-            <p>O BacenData inclui 14 series pre-configuradas que podem ser acessadas por nome ou alias:</p>
+            <p>O BacenData inclui 16 series pre-configuradas que podem ser acessadas por nome ou alias:</p>
 
             <table class="docs-table">
                 <thead>
@@ -499,25 +499,27 @@ df.<span class="func">plot</span>(subplots=<span class="keyword">True</span>, fi
                 </thead>
                 <tbody>
                     <tr><td>11</td><td>Selic diaria</td><td><code>selic</code>, <code>selic_diaria</code></td><td>Diaria</td></tr>
+                    <tr><td>12</td><td>CDI diario</td><td><code>cdi</code>, <code>cdi_diario</code></td><td>Diaria</td></tr>
+                    <tr><td>432</td><td>Meta Selic</td><td><code>meta_selic</code>, <code>selic_meta</code></td><td>Diaria</td></tr>
+                    <tr><td>4390</td><td>Selic acumulada no mes</td><td><code>selic_mensal</code>, <code>selic_acumulada</code></td><td>Mensal</td></tr>
+                    <tr><td>4189</td><td>Selic anualizada</td><td><code>selic_anual</code>, <code>selic_anualizada</code></td><td>Mensal</td></tr>
                     <tr><td>433</td><td>IPCA</td><td><code>ipca</code>, <code>inflacao</code></td><td>Mensal</td></tr>
-                    <tr><td>1</td><td>Dolar (compra)</td><td><code>dolar</code>, <code>usd</code>, <code>ptax</code>, <code>cambio</code></td><td>Diaria</td></tr>
-                    <tr><td>21619</td><td>Euro (compra) PTAX</td><td><code>euro</code>, <code>eur</code></td><td>Diaria</td></tr>
-                    <tr><td>4390</td><td>Selic anualizada</td><td><code>selic_anual</code>, <code>selic_anualizada</code></td><td>Mensal</td></tr>
-                    <tr><td>12</td><td>Selic acumulada no mes</td><td><code>selic_mensal</code>, <code>selic_acumulada</code></td><td>Mensal</td></tr>
-                    <tr><td>4189</td><td>Juros PF</td><td><code>juros_pf</code>, <code>taxa_pf</code></td><td>Mensal</td></tr>
-                    <tr><td>25434</td><td>Juros Credito Livre</td><td><code>juros_credito</code>, <code>credito_livre</code></td><td>Mensal</td></tr>
-                    <tr><td>7326</td><td>Reservas Internacionais</td><td><code>reservas</code></td><td>Diaria</td></tr>
+                    <tr><td>189</td><td>IGP-M</td><td><code>igpm</code>, <code>igp_m</code></td><td>Mensal</td></tr>
+                    <tr><td>1</td><td>Dolar (venda)</td><td><code>dolar</code>, <code>usd</code>, <code>ptax</code>, <code>cambio</code>, <code>dolar_venda</code></td><td>Diaria</td></tr>
+                    <tr><td>10813</td><td>Dolar (compra)</td><td><code>dolar_compra</code></td><td>Diaria</td></tr>
+                    <tr><td>21619</td><td>Euro (venda)</td><td><code>euro</code>, <code>eur</code></td><td>Diaria</td></tr>
+                    <tr><td>20716</td><td>Juros PF</td><td><code>juros_pf</code>, <code>taxa_pf</code></td><td>Mensal</td></tr>
+                    <tr><td>20717</td><td>Juros Credito Livre</td><td><code>juros_credito</code>, <code>credito_livre</code></td><td>Mensal</td></tr>
                     <tr><td>20542</td><td>Saldo Credito Livre</td><td><code>saldo_credito</code>, <code>carteira_credito</code></td><td>Mensal</td></tr>
-                    <tr><td>21112</td><td>Inadimplencia PF</td><td><code>inadimplencia_pf</code>, <code>default_pf</code></td><td>Mensal</td></tr>
-                    <tr><td>21082</td><td>Inadimplencia PJ</td><td><code>inadimplencia_pj</code>, <code>default_pj</code></td><td>Mensal</td></tr>
-                    <tr><td>27574</td><td>Expectativa IPCA 12m</td><td><code>focus_ipca</code>, <code>expectativa_ipca</code></td><td>Semanal</td></tr>
-                    <tr><td>27575</td><td>Expectativa Selic</td><td><code>focus_selic</code>, <code>expectativa_selic</code></td><td>Semanal</td></tr>
+                    <tr><td>21084</td><td>Inadimplencia PF</td><td><code>inadimplencia_pf</code>, <code>default_pf</code></td><td>Mensal</td></tr>
+                    <tr><td>21083</td><td>Inadimplencia PJ</td><td><code>inadimplencia_pj</code>, <code>default_pj</code></td><td>Mensal</td></tr>
+                    <tr><td>13982</td><td>Reservas Internacionais</td><td><code>reservas</code>, <code>reservas_internacionais</code></td><td>Diaria</td></tr>
                 </tbody>
             </table>
 
             <div class="callout callout-info">
                 <strong>Qualquer codigo SGS funciona</strong>
-                O catalogo e um atalho. Voce pode usar qualquer codigo SGS valido: <code>sgs.get(4389, last=10)</code> busca o CDI, por exemplo.
+                O catalogo e um atalho. Voce pode usar qualquer codigo SGS valido: <code>sgs.get(13621, last=10)</code> busca as reservas no conceito caixa, por exemplo.
             </div>
 
             <div class="code-block">
@@ -677,7 +679,7 @@ curl "https://bacendata-production.up.railway.app/api/v1/series/433?last=12"</pr
             </div>
 
             <h3>GET /api/v1/catalogo</h3>
-            <p>Lista todas as 14 series do catalogo com aliases.</p>
+            <p>Lista todas as 16 series do catalogo com aliases.</p>
 
             <h3>GET /api/v1/catalogo/search?q={termo}</h3>
             <p>Busca series por nome, descricao ou alias.</p>
@@ -715,15 +717,12 @@ curl "https://bacendata-production.up.railway.app/api/v1/series/433?last=12"</pr
 <span class="comment"># IPCA dos ultimos 24 meses</span>
 ipca = sgs.<span class="func">get</span>(<span class="string">"ipca"</span>, last=<span class="number">24</span>)
 
-<span class="comment"># Expectativas Focus: IPCA e Selic</span>
-focus = sgs.<span class="func">get</span>({
-    <span class="string">"IPCA esperado"</span>: <span class="number">27574</span>,
-    <span class="string">"Selic esperada"</span>: <span class="number">27575</span>,
-}, last=<span class="number">52</span>)
+<span class="comment"># IGP-M dos ultimos 24 meses</span>
+igpm = sgs.<span class="func">get</span>(<span class="string">"igpm"</span>, last=<span class="number">24</span>)
 
 <span class="comment"># Selic historica desde 2003</span>
 selic = sgs.<span class="func">get</span>(<span class="string">"selic_anual"</span>, start=<span class="string">"2003-01-01"</span>)
-selic[<span class="string">"valor"</span>].<span class="func">plot</span>(title=<span class="string">"Meta Selic 2003-2024"</span>, figsize=(<span class="number">12</span>,<span class="number">5</span>))</pre>
+selic[<span class="string">"valor"</span>].<span class="func">plot</span>(title=<span class="string">"Selic anualizada desde 2003"</span>, figsize=(<span class="number">12</span>,<span class="number">5</span>))</pre>
             </div>
 
             <h2 id="fintech">Caso de uso: Fintechs</h2>
@@ -761,9 +760,9 @@ resp = httpx.<span class="func">post</span>(
                 <pre><span class="keyword">from</span> bacendata <span class="keyword">import</span> sgs
 
 credito = sgs.<span class="func">get</span>({
-    <span class="string">"Inadimplencia PF"</span>: <span class="number">21112</span>,
-    <span class="string">"Inadimplencia PJ"</span>: <span class="number">21082</span>,
-    <span class="string">"Juros PF"</span>: <span class="number">4189</span>,
+    <span class="string">"Inadimplencia PF"</span>: <span class="number">21084</span>,
+    <span class="string">"Inadimplencia PJ"</span>: <span class="number">21083</span>,
+    <span class="string">"Juros PF"</span>: <span class="number">20716</span>,
     <span class="string">"Saldo Credito"</span>: <span class="number">20542</span>,
 }, start=<span class="string">"2019-01-01"</span>)
 

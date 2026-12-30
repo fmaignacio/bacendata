@@ -60,7 +60,7 @@ def create_app() -> FastAPI:
             "**Funcionalidades:**\n"
             "- Consulta de séries temporais por código ou nome\n"
             "- Paginação automática para consultas >10 anos\n"
-            "- Catálogo de 14 séries populares com aliases\n"
+            "- Catálogo de 16 séries populares com aliases\n"
             "- Consulta bulk de múltiplas séries\n"
             "- Rate limiting por API key\n\n"
             "**Planos:**\n"

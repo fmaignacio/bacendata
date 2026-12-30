@@ -178,7 +178,7 @@ class TestGetSerie:
 
         assert data["nome"] == "Selic diária"
         assert data["periodicidade"] == "diária"
-        assert data["unidade"] == "% a.a."
+        assert data["unidade"] == "% a.d."
 
 
 # ============================================================================
@@ -231,8 +231,8 @@ class TestCatalogo:
         assert response.status_code == 200
 
         data = response.json()
-        assert data["total"] == 14
-        assert len(data["series"]) == 14
+        assert data["total"] == 16
+        assert len(data["series"]) == 16
 
         # Verificar que Selic está na lista
         codigos = [s["codigo"] for s in data["series"]]

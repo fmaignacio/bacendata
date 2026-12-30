@@ -41,72 +41,31 @@ CORES = [
 ]
 
 CATEGORIAS = {
-    "Taxas de Juros": [11, 12, 4390, 4189, 25434],
-    "Inflação": [433],
-    "Câmbio": [1, 21619],
-    "Crédito": [20542, 21112, 21082],
-    "Setor Externo": [7326],
-    "Expectativas (Focus)": [27574, 27575],
+    "Taxas de Juros": [11, 12, 432, 4390, 4189],
+    "Inflação": [433, 189],
+    "Câmbio": [1, 10813, 21619],
+    "Crédito": [20716, 20717, 20542, 21084, 21083],
+    "Setor Externo": [13982],
 }
 
 # Descrições detalhadas para tooltips e documentação inline
 DESCRICOES_DETALHADAS = {
-    11: (
-        "Taxa Selic diária definida pelo COPOM. Principal instrumento de "
-        "política monetária do Banco Central para controle da inflação."
-    ),
-    12: (
-        "Selic acumulada no mês corrente. Útil para cálculo de "
-        "rendimentos de renda fixa atrelados à Selic."
-    ),
-    433: (
-        "Índice Nacional de Preços ao Consumidor Amplo — principal "
-        "indicador de inflação oficial do Brasil, medido pelo IBGE."
-    ),
-    4390: (
-        "Taxa Selic acumulada no mês expressa em termos anuais. "
-        "Referência para remuneração de títulos públicos."
-    ),
-    1: (
-        "Cotação de compra do dólar americano (PTAX). Média das "
-        "operações no mercado interbancário, divulgada diariamente pelo BACEN."
-    ),
-    21619: (
-        "Cotação de compra do euro (PTAX). Média das operações no "
-        "mercado interbancário, divulgada diariamente pelo BACEN."
-    ),
-    4189: (
-        "Taxa média de juros cobrada nas operações de crédito para "
-        "pessoa física. Indicador do custo do crédito ao consumidor."
-    ),
-    25434: (
-        "Taxa média de juros nas operações de crédito livre total. "
-        "Abrange PF e PJ em modalidades sem direcionamento obrigatório."
-    ),
-    20542: (
-        "Saldo total da carteira de crédito com recursos livres no "
-        "sistema financeiro. Indicador do volume de crédito na economia."
-    ),
-    21112: (
-        "Percentual de operações em atraso acima de 90 dias na carteira "
-        "de crédito de pessoa física. Indicador de risco de crédito PF."
-    ),
-    21082: (
-        "Percentual de operações em atraso acima de 90 dias na carteira "
-        "de crédito de pessoa jurídica. Indicador de risco de crédito PJ."
-    ),
-    7326: (
-        "Reservas internacionais sob o conceito de liquidez. Colchão de "
-        "segurança do país para obrigações externas e estabilidade cambial."
-    ),
-    27574: (
-        "Mediana das expectativas do mercado para o IPCA acumulado nos "
-        "próximos 12 meses. Pesquisa Focus do Banco Central."
-    ),
-    27575: (
-        "Mediana das expectativas do mercado para a taxa Selic no fim "
-        "do ano corrente. Pesquisa Focus do Banco Central."
-    ),
+    11: "Taxa Selic efetiva, em % ao dia.",
+    12: "Taxa CDI, em % ao dia.",
+    432: "Meta da taxa Selic definida pelo Copom, em % ao ano.",
+    4390: "Taxa Selic acumulada no mês, em % ao mês.",
+    4189: "Taxa Selic acumulada no mês, expressa em % ao ano (base 252).",
+    433: "Variação mensal do IPCA, índice oficial de inflação do Brasil (IBGE).",
+    189: "Variação mensal do IGP-M (FGV), usado no reajuste de contratos.",
+    1: "Cotação de venda do dólar americano (PTAX).",
+    10813: "Cotação de compra do dólar americano (PTAX).",
+    21619: "Cotação de venda do euro (PTAX).",
+    20716: "Taxa média de juros do crédito a pessoas físicas, em % ao ano.",
+    20717: "Taxa média de juros do crédito com recursos livres, em % ao ano.",
+    20542: "Saldo da carteira de crédito com recursos livres.",
+    21084: "Percentual da carteira de pessoas físicas em atraso acima de 90 dias.",
+    21083: "Percentual da carteira de pessoas jurídicas em atraso acima de 90 dias.",
+    13982: "Reservas internacionais no conceito de liquidez.",
 }
 
 

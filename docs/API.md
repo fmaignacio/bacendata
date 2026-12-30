@@ -1,6 +1,6 @@
 # BacenData API — Documentacao Tecnica
 
-> **Versao:** 0.2.0 | **Base URL:** `http://localhost:8000` | **Docs interativas:** `/docs` (Swagger) ou `/redoc`
+> **Versao:** 0.3.0 | **Base URL:** `http://localhost:8000` | **Docs interativas:** `/docs` (Swagger) ou `/redoc`
 
 ## Indice
 
@@ -35,7 +35,7 @@ A **BacenData API** e uma interface REST moderna que simplifica o acesso aos dad
 | API do BACEN limita consultas a 10 anos (desde marco/2025) | Paginacao automatica transparente — consulte 25, 30, 50 anos de uma vez |
 | Necessidade de montar URLs manualmente com parametros complexos | Endpoints simples: `/api/v1/series/11` ou `/api/v1/series/selic` |
 | Buscar multiplas series exige multiplas chamadas | Endpoint `/api/v1/series/bulk` busca ate 20 series em uma requisicao |
-| Nao existe catalogo amigavel das series mais usadas | Catalogo de 14 series com aliases (ex: `selic`, `ipca`, `dolar`) |
+| Nao existe catalogo amigavel das series mais usadas | Catalogo de 16 series com aliases (ex: `selic`, `ipca`, `dolar`) |
 | Erros silenciosos e dados inconsistentes | Retry automatico, tratamento de erros, dados sempre validados |
 | Sem cache — toda consulta vai ao BACEN | Cache local inteligente com TTL por periodicidade |
 
@@ -90,7 +90,7 @@ Resposta esperada:
 ```json
 {
   "status": "ok",
-  "versao": "0.2.0",
+  "versao": "0.3.0",
   "servico": "BacenData API"
 }
 ```
@@ -209,7 +209,7 @@ Verifica se a API esta funcionando.
 ```json
 {
   "status": "ok",
-  "versao": "0.2.0",
+  "versao": "0.3.0",
   "servico": "BacenData API"
 }
 ```
@@ -439,7 +439,7 @@ for serie in data["series"]:
 
 ### 5.5 Catalogo de Series
 
-Lista todas as 14 series disponiveis no catalogo com seus aliases.
+Lista todas as 16 series disponiveis no catalogo com seus aliases.
 
 **`GET /api/v1/catalogo`**
 
@@ -456,22 +456,22 @@ curl http://localhost:8000/api/v1/catalogo
   "series": [
     {
       "codigo": 1,
-      "nome": "Dolar (compra)",
-      "descricao": "Taxa de cambio - Dolar americano (compra) - PTAX",
+      "nome": "Dolar (venda)",
+      "descricao": "Taxa de cambio - Dolar americano (venda) - PTAX",
       "periodicidade": "diaria",
       "unidade": "R$/US$",
-      "aliases": ["dolar", "usd", "ptax", "cambio"]
+      "aliases": ["dolar", "usd", "ptax", "cambio", "dolar_venda"]
     },
     {
       "codigo": 11,
       "nome": "Selic diaria",
-      "descricao": "Taxa de juros Selic diaria",
+      "descricao": "Taxa de juros Selic efetiva, ao dia",
       "periodicidade": "diaria",
-      "unidade": "% a.a.",
+      "unidade": "% a.d.",
       "aliases": ["selic", "selic_diaria"]
     }
   ],
-  "total": 14
+  "total": 16
 }
 ```
 
@@ -510,56 +510,52 @@ curl "http://localhost:8000/api/v1/catalogo/search?q=bitcoin"
 
 ## 6. Catalogo Completo de Series
 
-As 14 series abaixo estao pre-configuradas no catalogo e podem ser acessadas por **codigo numerico**, **nome** ou **alias**:
+As 16 series abaixo estao pre-configuradas no catalogo e podem ser acessadas por **codigo numerico**, **nome** ou **alias**:
 
 ### Taxas de Juros
 
 | Codigo | Nome | Aliases | Period. | Unidade | Descricao |
 |--------|------|---------|---------|---------|-----------|
-| 11 | Selic diaria | `selic`, `selic_diaria` | Diaria | % a.a. | Taxa basica de juros da economia brasileira |
-| 12 | Selic acumulada no mes | `selic_mensal`, `selic_acumulada` | Mensal | % a.m. | Selic acumulada no mes corrente |
-| 4390 | Selic acumulada anualizada | `selic_anual`, `selic_anualizada` | Mensal | % a.a. | Meta Selic anualizada |
-| 4189 | Juros PF | `juros_pf`, `taxa_pf` | Mensal | % a.a. | Taxa media de juros cobrada de pessoa fisica |
-| 25434 | Juros Credito Livre | `juros_credito`, `credito_livre` | Mensal | % a.a. | Taxa media do credito livre total |
+| 11 | Selic diaria | `selic`, `selic_diaria` | Diaria | % a.d. | Taxa de juros Selic efetiva, ao dia |
+| 12 | CDI diario | `cdi`, `cdi_diario` | Diaria | % a.d. | Taxa de juros CDI, ao dia |
+| 432 | Meta Selic | `meta_selic`, `selic_meta` | Diaria | % a.a. | Meta da taxa Selic definida pelo Copom |
+| 4390 | Selic acumulada no mes | `selic_mensal`, `selic_acumulada` | Mensal | % a.m. | Taxa Selic acumulada no mes |
+| 4189 | Selic anualizada | `selic_anual`, `selic_anualizada` | Mensal | % a.a. | Taxa Selic acumulada no mes, anualizada (base 252) |
 
 ### Inflacao
 
 | Codigo | Nome | Aliases | Period. | Unidade | Descricao |
 |--------|------|---------|---------|---------|-----------|
-| 433 | IPCA | `ipca`, `inflacao` | Mensal | % a.m. | Indice Nacional de Precos ao Consumidor Amplo |
+| 433 | IPCA | `ipca`, `inflacao` | Mensal | % a.m. | IPCA - Variacao mensal |
+| 189 | IGP-M | `igpm`, `igp_m` | Mensal | % a.m. | IGP-M - Variacao mensal |
 
 ### Cambio
 
 | Codigo | Nome | Aliases | Period. | Unidade | Descricao |
 |--------|------|---------|---------|---------|-----------|
-| 1 | Dolar (compra) | `dolar`, `usd`, `ptax`, `cambio` | Diaria | R$/US$ | Taxa PTAX de compra do dolar |
-| 21619 | Euro (compra) PTAX | `euro`, `eur` | Diaria | R$/EUR | Taxa PTAX de compra do euro |
-| 10813 | Euro (compra) | `euro`, `eur` | Diaria | R$/EUR | Taxa de compra do euro |
+| 1 | Dolar (venda) | `dolar`, `usd`, `ptax`, `cambio`, `dolar_venda` | Diaria | R$/US$ | Taxa de cambio - Dolar americano (venda) - PTAX |
+| 10813 | Dolar (compra) | `dolar_compra` | Diaria | R$/US$ | Taxa de cambio - Dolar americano (compra) - PTAX |
+| 21619 | Euro (venda) | `euro`, `eur` | Diaria | R$/EUR | Taxa de cambio - Euro (venda) - PTAX |
 
 ### Credito
 
 | Codigo | Nome | Aliases | Period. | Unidade | Descricao |
 |--------|------|---------|---------|---------|-----------|
-| 20542 | Saldo Credito Livre | `saldo_credito`, `carteira_credito` | Mensal | R$ milhoes | Carteira total de credito livre |
-| 21112 | Inadimplencia PF | `inadimplencia_pf`, `default_pf` | Mensal | % | Inadimplencia pessoa fisica |
-| 21082 | Inadimplencia PJ | `inadimplencia_pj`, `default_pj` | Mensal | % | Inadimplencia pessoa juridica |
+| 20716 | Juros PF | `juros_pf`, `taxa_pf` | Mensal | % a.a. | Taxa media de juros das operacoes de credito - Pessoas fisicas - Total |
+| 20717 | Juros Credito Livre | `juros_credito`, `credito_livre` | Mensal | % a.a. | Taxa media de juros das operacoes com recursos livres - Total |
+| 20542 | Saldo Credito Livre | `saldo_credito`, `carteira_credito` | Mensal | R$ milhoes | Saldo da carteira de credito com recursos livres - Total |
+| 21084 | Inadimplencia PF | `inadimplencia_pf`, `default_pf` | Mensal | % | Inadimplencia da carteira de credito - Pessoas fisicas - Total |
+| 21083 | Inadimplencia PJ | `inadimplencia_pj`, `default_pj` | Mensal | % | Inadimplencia da carteira de credito - Pessoas juridicas - Total |
 
 ### Setor Externo
 
 | Codigo | Nome | Aliases | Period. | Unidade | Descricao |
 |--------|------|---------|---------|---------|-----------|
-| 7326 | Reservas Internacionais | `reservas`, `reservas_internacionais` | Diaria | US$ milhoes | Reservas internacionais (liquidez) |
-
-### Expectativas (Focus)
-
-| Codigo | Nome | Aliases | Period. | Unidade | Descricao |
-|--------|------|---------|---------|---------|-----------|
-| 27574 | Expectativa IPCA 12m | `focus_ipca`, `expectativa_ipca` | Semanal | % a.a. | Mediana Focus para IPCA 12 meses |
-| 27575 | Expectativa Selic | `focus_selic`, `expectativa_selic` | Semanal | % a.a. | Mediana Focus para a Selic |
+| 13982 | Reservas Internacionais | `reservas`, `reservas_internacionais` | Diaria | US$ milhoes | Reservas internacionais - Conceito liquidez - Total |
 
 ### Series fora do catalogo
 
-A API aceita **qualquer codigo SGS valido**, nao apenas os 14 do catalogo. Para series fora do catalogo, use o codigo numerico diretamente:
+A API aceita **qualquer codigo SGS valido**, nao apenas os 16 do catalogo. Para series fora do catalogo, use o codigo numerico diretamente:
 
 ```bash
 # CDI (codigo 4389)
@@ -704,7 +700,7 @@ Todas as configuracoes sao feitas via variaveis de ambiente com prefixo `BACENDA
 | Variavel | Padrao | Descricao |
 |----------|--------|-----------|
 | `BACENDATA_APP_NAME` | `BacenData API` | Nome da aplicacao |
-| `BACENDATA_APP_VERSION` | `0.2.0` | Versao exibida |
+| `BACENDATA_APP_VERSION` | `0.3.0` | Versao exibida |
 | `BACENDATA_DEBUG` | `false` | Modo debug |
 | `BACENDATA_RATE_LIMIT_FREE` | `100` | Req/dia para plano free |
 | `BACENDATA_RATE_LIMIT_PRO` | `10000` | Req/dia para plano pro |
@@ -733,16 +729,8 @@ BACENDATA_CACHE_ATIVO=true
 # IPCA dos ultimos 24 meses
 curl "http://localhost:8000/api/v1/series/ipca?last=24"
 
-# Expectativa Focus para IPCA e Selic
-curl -X POST http://localhost:8000/api/v1/series/bulk \
-  -H "Content-Type: application/json" \
-  -d '{
-    "series": [
-      {"codigo": "focus_ipca", "nome": "Expectativa IPCA"},
-      {"codigo": "focus_selic", "nome": "Expectativa Selic"}
-    ],
-    "last": 52
-  }'
+# IGP-M dos ultimos 24 meses
+curl "http://localhost:8000/api/v1/series/igpm?last=24"
 ```
 
 ### Para o analista de credito: monitorar inadimplencia
