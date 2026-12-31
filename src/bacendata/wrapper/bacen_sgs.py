@@ -22,6 +22,7 @@ import pandas as pd
 from bacendata.wrapper import cache, catalogo
 from bacendata.wrapper.exceptions import (
     BacenAPIError,
+    BacenRespostaInvalida,
     BacenTimeoutError,
     ParametrosInvalidos,
     SerieNaoEncontrada,
@@ -34,9 +35,12 @@ BASE_URL = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.{codigo}/dados"
 ULTIMOS_URL = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.{codigo}/dados/ultimos/{n}"
 MAX_YEARS_PER_REQUEST = 10
 MAX_CONCURRENT_REQUESTS = 5
+MAX_ULTIMOS = 20  # acima disso o endpoint /ultimos responde 400
+JANELAS_ULTIMOS = (10, 20, 40, 80)  # anos buscados quando /ultimos não serve
 DEFAULT_TIMEOUT = 30  # segundos
-MAX_RETRIES = 3
+MAX_RETRIES = 5
 RETRY_BACKOFF = [1, 2, 5]  # segundos entre retries
+RETRY_RESPOSTA_INVALIDA = 0.5  # falha aleatória de um dos servidores: espera curta basta
 BACEN_DATE_FORMAT = "%d/%m/%Y"
 
 
@@ -60,6 +64,14 @@ def _parse_date(valor: Union[str, date, datetime, None]) -> Optional[date]:
     raise ParametrosInvalidos(f"Formato de data inválido: '{valor}'. Use YYYY-MM-DD ou DD/MM/YYYY.")
 
 
+def _somar_anos(d: date, anos: int) -> date:
+    """Soma anos a uma data. 29/02 vira 28/02 em ano não bissexto."""
+    try:
+        return d.replace(year=d.year + anos)
+    except ValueError:
+        return d.replace(year=d.year + anos, day=28)
+
+
 def _gerar_intervalos(
     inicio: date, fim: date, anos_max: int = MAX_YEARS_PER_REQUEST
 ) -> List[Tuple[date, date]]:
@@ -69,9 +81,9 @@ def _gerar_intervalos(
     """
     intervalos: List[Tuple[date, date]] = []
     cursor = inicio
-    while cursor < fim:
+    while cursor <= fim:
         proximo = min(
-            date(cursor.year + anos_max, cursor.month, cursor.day) - timedelta(days=1),
+            _somar_anos(cursor, anos_max) - timedelta(days=1),
             fim,
         )
         intervalos.append((cursor, proximo))
@@ -119,9 +131,27 @@ async def _fetch_com_retry(
                 await asyncio.sleep(backoff)
                 continue
 
-            response.raise_for_status()
+            # O BACEN às vezes responde 304 sem corpo, ou uma página HTML com
+            # status 200, mesmo sem requisição condicional. É transitório.
+            dados = None
+            if response.status_code != 304:
+                response.raise_for_status()
+                try:
+                    dados = response.json()
+                except ValueError:
+                    pass
+            if dados is None:
+                last_exception = BacenRespostaInvalida(response.status_code, codigo)
+                logger.warning(
+                    "Resposta sem dados (HTTP %d) na série %d. Retry %d/%d...",
+                    response.status_code,
+                    codigo,
+                    tentativa + 1,
+                    MAX_RETRIES,
+                )
+                await asyncio.sleep(RETRY_RESPOSTA_INVALIDA)
+                continue
 
-            dados = response.json()
             if not isinstance(dados, list):
                 return []
             return dados
@@ -189,6 +219,26 @@ async def _buscar_serie_ultimos(
     return await _fetch_com_retry(client, url, params, codigo)
 
 
+async def _buscar_ultimos_por_periodo(codigo: int, n: int) -> pd.DataFrame:
+    """Obtém os últimos N valores pelo endpoint de período.
+
+    Usado quando N passa do limite de /ultimos ou quando /ultimos falha.
+    Amplia a janela até reunir N valores ou a série acabar.
+    """
+    fim = date.today()
+    df = pd.DataFrame()
+    for anos in JANELAS_ULTIMOS:
+        try:
+            df = await _buscar_serie_completa(codigo, inicio=_somar_anos(fim, -anos), fim=fim)
+        except SerieNaoEncontrada:
+            continue
+        if len(df) >= n:
+            break
+    if df.empty:
+        raise SerieNaoEncontrada(codigo)
+    return df.tail(n)
+
+
 async def _buscar_serie_completa(
     codigo: int,
     inicio: Optional[date] = None,
@@ -203,14 +253,19 @@ async def _buscar_serie_completa(
     async with httpx.AsyncClient() as client:
         # Caso: últimos N valores
         if last is not None:
-            dados = await _buscar_serie_ultimos(client, codigo, last)
+            if last > MAX_ULTIMOS:
+                return await _buscar_ultimos_por_periodo(codigo, last)
+            try:
+                dados = await _buscar_serie_ultimos(client, codigo, last)
+            except BacenRespostaInvalida:
+                return await _buscar_ultimos_por_periodo(codigo, last)
             return _dados_para_dataframe(dados, codigo)
 
         # Definir período padrão
         if fim is None:
             fim = date.today()
         if inicio is None:
-            inicio = date(fim.year - 10 + 1, fim.month, fim.day)
+            inicio = _somar_anos(fim, -9)
 
         # Validação
         if inicio > fim:
@@ -232,8 +287,9 @@ async def _buscar_serie_completa(
             async with semaforo:
                 try:
                     return await _buscar_serie_periodo(client, codigo, ini, fi)
-                except (SerieNaoEncontrada, BacenAPIError):
-                    # Intervalo pode não ter dados (série começou depois deste período)
+                except SerieNaoEncontrada:
+                    # Intervalo sem dados (a API responde 404 antes do início da série).
+                    # Outros erros sobem: ignorá-los devolveria um histórico com buracos.
                     logger.debug("Sem dados para série %d no período %s a %s", codigo, ini, fi)
                     return []
 
@@ -298,7 +354,7 @@ async def _buscar_multiplas_series(
         fim_parsed = date.today()
     if inicio_parsed is None and last is None:
         fim_parsed = fim_parsed or date.today()
-        inicio_parsed = date(fim_parsed.year - 10 + 1, fim_parsed.month, fim_parsed.day)
+        inicio_parsed = _somar_anos(fim_parsed, -9)
 
     # Buscar cada série
     semaforo = asyncio.Semaphore(MAX_CONCURRENT_REQUESTS)

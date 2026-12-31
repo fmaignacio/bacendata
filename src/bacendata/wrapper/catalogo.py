@@ -35,23 +35,48 @@ class Serie:
         return f"Serie({self.codigo}, '{self.nome}', {self.periodicidade})"
 
 
-# Séries prioritárias definidas no CLAUDE.md
+# Códigos conferidos em dez/2026 (Portal de Dados Abertos do BACEN e listas públicas do SGS).
+# tests/test_live.py verifica as unidades e ordens de grandeza na API real.
 CATALOGO: Dict[int, Serie] = {
     11: Serie(
         codigo=11,
         nome="Selic diária",
-        descricao="Taxa de juros Selic diária",
+        descricao="Taxa de juros Selic efetiva, ao dia",
         periodicidade="diária",
-        unidade="% a.a.",
+        unidade="% a.d.",
         aliases=["selic", "selic_diaria"],
     ),
     12: Serie(
         codigo=12,
+        nome="CDI diário",
+        descricao="Taxa de juros CDI, ao dia",
+        periodicidade="diária",
+        unidade="% a.d.",
+        aliases=["cdi", "cdi_diario"],
+    ),
+    432: Serie(
+        codigo=432,
+        nome="Meta Selic",
+        descricao="Meta da taxa Selic definida pelo Copom",
+        periodicidade="diária",
+        unidade="% a.a.",
+        aliases=["meta_selic", "selic_meta"],
+    ),
+    4390: Serie(
+        codigo=4390,
         nome="Selic acumulada no mês",
         descricao="Taxa Selic acumulada no mês",
         periodicidade="mensal",
         unidade="% a.m.",
         aliases=["selic_mensal", "selic_acumulada"],
+    ),
+    4189: Serie(
+        codigo=4189,
+        nome="Selic anualizada",
+        descricao="Taxa Selic acumulada no mês, anualizada (base 252)",
+        periodicidade="mensal",
+        unidade="% a.a.",
+        aliases=["selic_anual", "selic_anualizada"],
     ),
     433: Serie(
         codigo=433,
@@ -61,42 +86,50 @@ CATALOGO: Dict[int, Serie] = {
         unidade="% a.m.",
         aliases=["ipca", "inflacao"],
     ),
-    4390: Serie(
-        codigo=4390,
-        nome="Selic acumulada anualizada",
-        descricao="Taxa Selic acumulada no mês anualizada",
+    189: Serie(
+        codigo=189,
+        nome="IGP-M",
+        descricao="IGP-M - Variação mensal",
         periodicidade="mensal",
-        unidade="% a.a.",
-        aliases=["selic_anual", "selic_anualizada"],
+        unidade="% a.m.",
+        aliases=["igpm", "igp_m"],
     ),
     1: Serie(
         codigo=1,
+        nome="Dólar (venda)",
+        descricao="Taxa de câmbio - Dólar americano (venda) - PTAX",
+        periodicidade="diária",
+        unidade="R$/US$",
+        aliases=["dolar", "usd", "ptax", "cambio", "dolar_venda"],
+    ),
+    10813: Serie(
+        codigo=10813,
         nome="Dólar (compra)",
         descricao="Taxa de câmbio - Dólar americano (compra) - PTAX",
         periodicidade="diária",
         unidade="R$/US$",
-        aliases=["dolar", "usd", "ptax", "cambio"],
+        aliases=["dolar_compra"],
     ),
     21619: Serie(
         codigo=21619,
-        nome="Euro (compra)",
-        descricao="Taxa de câmbio - Livre - Euro (compra) - PTAX",
+        nome="Euro (venda)",
+        descricao="Taxa de câmbio - Euro (venda) - PTAX",
         periodicidade="diária",
         unidade="R$/EUR",
         aliases=["euro", "eur"],
     ),
-    4189: Serie(
-        codigo=4189,
+    20716: Serie(
+        codigo=20716,
         nome="Juros PF",
-        descricao="Taxa média de juros - Pessoa Física",
+        descricao="Taxa média de juros das operações de crédito - Pessoas físicas - Total",
         periodicidade="mensal",
         unidade="% a.a.",
         aliases=["juros_pf", "taxa_pf"],
     ),
-    25434: Serie(
-        codigo=25434,
+    20717: Serie(
+        codigo=20717,
         nome="Juros Crédito Livre",
-        descricao="Taxa média de juros - Crédito Livre Total",
+        descricao="Taxa média de juros das operações com recursos livres - Total",
         periodicidade="mensal",
         unidade="% a.a.",
         aliases=["juros_credito", "credito_livre"],
@@ -109,47 +142,35 @@ CATALOGO: Dict[int, Serie] = {
         unidade="R$ milhões",
         aliases=["saldo_credito", "carteira_credito"],
     ),
-    21112: Serie(
-        codigo=21112,
+    21084: Serie(
+        codigo=21084,
         nome="Inadimplência PF",
-        descricao="Inadimplência da carteira de crédito - Pessoa Física",
+        descricao="Inadimplência da carteira de crédito - Pessoas físicas - Total",
         periodicidade="mensal",
         unidade="%",
         aliases=["inadimplencia_pf", "default_pf"],
     ),
-    21082: Serie(
-        codigo=21082,
+    21083: Serie(
+        codigo=21083,
         nome="Inadimplência PJ",
-        descricao="Inadimplência da carteira de crédito - Pessoa Jurídica",
+        descricao="Inadimplência da carteira de crédito - Pessoas jurídicas - Total",
         periodicidade="mensal",
         unidade="%",
         aliases=["inadimplencia_pj", "default_pj"],
     ),
-    7326: Serie(
-        codigo=7326,
+    13982: Serie(
+        codigo=13982,
         nome="Reservas Internacionais",
-        descricao="Reservas internacionais - Conceito liquidez",
+        descricao="Reservas internacionais - Conceito liquidez - Total",
         periodicidade="diária",
         unidade="US$ milhões",
         aliases=["reservas", "reservas_internacionais"],
     ),
-    27574: Serie(
-        codigo=27574,
-        nome="Expectativa IPCA 12m",
-        descricao="Expectativa mediana do IPCA para os próximos 12 meses (Focus)",
-        periodicidade="semanal",
-        unidade="% a.a.",
-        aliases=["focus_ipca", "expectativa_ipca"],
-    ),
-    27575: Serie(
-        codigo=27575,
-        nome="Expectativa Selic",
-        descricao="Expectativa mediana da taxa Selic (Focus)",
-        periodicidade="semanal",
-        unidade="% a.a.",
-        aliases=["focus_selic", "expectativa_selic"],
-    ),
 }
+
+# As expectativas do Focus não estão no SGS. Até a v0.2.0 estes nomes apontavam,
+# por engano, para séries sem relação com o Focus.
+_REMOVIDOS = {"focus_ipca", "expectativa_ipca", "focus_selic", "expectativa_selic"}
 
 # Índice reverso: alias → código
 _ALIAS_MAP: Dict[str, int] = {}
@@ -207,6 +228,11 @@ def resolver_codigo(codigo_ou_nome: object) -> int:
         serie = buscar_por_nome(codigo_ou_nome)
         if serie is not None:
             return serie.codigo
+        if codigo_ou_nome.lower() in _REMOVIDOS:
+            raise ValueError(
+                f"'{codigo_ou_nome}' foi removido: as expectativas do Focus não estão no SGS. "
+                "Use a API Olinda (Expectativas de Mercado) do BACEN."
+            )
         raise ValueError(
             f"Série '{codigo_ou_nome}' não encontrada no catálogo. "
             f"Use sgs.catalogo.listar() para ver as séries disponíveis."

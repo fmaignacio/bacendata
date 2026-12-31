@@ -17,7 +17,7 @@ class Settings(BaseSettings):
 
     # Aplicação
     app_name: str = "BacenData API"
-    app_version: str = "0.2.0"
+    app_version: str = "0.3.0"
     debug: bool = False
 
     # Rate limiting (requisições por dia)

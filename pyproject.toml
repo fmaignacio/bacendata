@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bacendata"
-version = "0.2.0"
+version = "0.3.0"
 description = "Acesso simplificado aos dados do Banco Central do Brasil"
 readme = "README.md"
 license = {text = "MIT"}
@@ -68,6 +68,8 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+addopts = "-m 'not live'"
+markers = ["live: consulta a API real do BACEN"]
 
 [tool.ruff]
 target-version = "py310"

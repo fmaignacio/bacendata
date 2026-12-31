@@ -33,6 +33,14 @@ class BacenAPIError(BacenDataError):
         super().__init__(f"Erro {status_code} da API BACEN: {mensagem}")
 
 
+class BacenRespostaInvalida(BacenAPIError):
+    """A API respondeu sem dados utilizáveis (304 vazio ou HTML) em todas as tentativas."""
+
+    def __init__(self, status_code: int, codigo: int) -> None:
+        self.codigo = codigo
+        super().__init__(status_code, f"resposta sem dados para a série {codigo}")
+
+
 class BacenTimeoutError(BacenDataError):
     """Timeout ao consultar a API do BACEN após todas as tentativas de retry."""
 
