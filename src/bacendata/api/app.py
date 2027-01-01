@@ -12,6 +12,7 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from bacendata.api.middleware.rate_limit import RateLimitMiddleware
 from bacendata.api.routes import dashboard, health, series, webhook
@@ -75,6 +76,13 @@ def create_app() -> FastAPI:
 
     # Middleware
     app.add_middleware(RateLimitMiddleware)
+    # CORS por último = camada mais externa: o preflight não consome cota e o 429 é legível no site
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[o.strip() for o in settings.cors_origins.split(",") if o.strip()],
+        allow_methods=["GET", "POST"],
+        allow_headers=["X-API-Key", "Content-Type"],
+    )
 
     # Rotas
     app.include_router(health.router)
