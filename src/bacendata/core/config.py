@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     app_version: str = "0.3.0"
     debug: bool = False
 
+    # CORS: sites autorizados a chamar a API pelo navegador (separados por vírgula)
+    cors_origins: str = "https://bacendata.com,https://www.bacendata.com"
+
     # Rate limiting (requisições por dia)
     rate_limit_free: int = 100
     rate_limit_pro: int = 10_000

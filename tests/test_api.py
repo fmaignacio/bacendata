@@ -47,6 +47,7 @@ def app():
         mock_settings.rate_limit_pro = 10_000
         mock_settings.cache_ativo = False
         mock_settings.sentry_dsn = None
+        mock_settings.cors_origins = "https://bacendata.com,https://www.bacendata.com"
         mock_settings.database_url = DB_URL
         mock_settings.stripe_webhook_secret = None
         mock_settings.stripe_price_pro = "price_test_pro"
@@ -108,6 +109,61 @@ class TestHealthCheck:
         for _ in range(5):
             response = client.get("/health")
             assert response.status_code == 200
+
+
+# ============================================================================
+# Testes de inicialização e CORS
+# ============================================================================
+
+
+class TestInicializacao:
+    def test_sobe_com_sentry_configurado(self) -> None:
+        """A API deve iniciar com um DSN do Sentry (falhava com sentry-sdk 3.x)."""
+        import sentry_sdk
+
+        dsn = "https://0123456789abcdef0123456789abcdef@o0.ingest.sentry.io/0"
+        try:
+            with patch("bacendata.api.app.settings.sentry_dsn", dsn):
+                assert create_app() is not None
+        finally:
+            sentry_sdk.init()  # desliga o Sentry para os demais testes
+
+
+class TestCORS:
+    ORIGEM = "https://bacendata.com"
+
+    def test_preflight_do_dashboard(self, client: TestClient) -> None:
+        """O navegador pode enviar X-API-Key a partir do bacendata.com."""
+        response = client.options(
+            "/api/v1/me",
+            headers={
+                "Origin": self.ORIGEM,
+                "Access-Control-Request-Method": "GET",
+                "Access-Control-Request-Headers": "X-API-Key",
+            },
+        )
+        assert response.status_code == 200
+        assert response.headers["access-control-allow-origin"] == self.ORIGEM
+        assert "x-api-key" in response.headers["access-control-allow-headers"].lower()
+        assert "x-ratelimit-limit" not in response.headers  # preflight não consome cota
+
+    def test_resposta_liberada_para_o_site(self, client: TestClient) -> None:
+        """Respostas ao site trazem o cabeçalho de CORS."""
+        response = client.get("/api/v1/me", headers={"Origin": self.ORIGEM})
+        assert response.status_code == 200
+        assert response.headers["access-control-allow-origin"] == self.ORIGEM
+
+    def test_erro_429_tambem_tem_cors(self, client: TestClient) -> None:
+        """O site consegue ler a mensagem de limite excedido."""
+        with patch("bacendata.api.middleware.rate_limit.settings.rate_limit_free", 0):
+            response = client.get("/api/v1/me", headers={"Origin": self.ORIGEM})
+        assert response.status_code == 429
+        assert response.headers["access-control-allow-origin"] == self.ORIGEM
+
+    def test_outra_origem_nao_liberada(self, client: TestClient) -> None:
+        """Outros sites não recebem permissão."""
+        response = client.get("/api/v1/me", headers={"Origin": "https://exemplo.com"})
+        assert "access-control-allow-origin" not in response.headers
 
 
 # ============================================================================
